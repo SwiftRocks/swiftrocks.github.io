@@ -76,7 +76,7 @@
   "https://swiftrocks.com/images/thumbs/thumb_dark.jpg"
 ],
 "datePublished": "2026-08-02T09:29:03+02:00",
-"dateModified": "2026-08-02T09:29:03+02:00",
+"dateModified": "2026-11-25T09:29:03+02:00",
 "author": {
   "@type": "Person",
   "name": "Bruno Rocha"
@@ -176,7 +176,7 @@
                             <div class="content-page" id="WRITEIT_DYNAMIC_CONTENT">
 <!--WRITEIT_POST_NAME=Everything about my smart home and homelab setup-->
 <!--WRITEIT_POST_SITEMAP_DATE=2026-08-02T09:29:03+02:00-->
-<!--WRITEIT_POST_SITEMAP_DATE_LAST_MOD=2026-08-02T09:29:03+02:00-->
+<!--WRITEIT_POST_SITEMAP_DATE_LAST_MOD=2026-11-25T09:29:03+02:00-->
 
 <!--Add here the additional properties that you want each page to possess.-->
 <!--These properties can be used to change content in the template page or in the page itself as shown here.-->
@@ -191,25 +191,32 @@
     <h1>Everything about my smart home and homelab setup</h1>
   </div>  
   <div class="post-info">
-    <div class="post-info-text">Published on 02 Aug 2026</div>
+    <div class="post-info-text">Updated on 25 Nov 2026</div>
   </div>
 <p>I've written a couple of posts in the past about how my home network and home automation setup is laid out, but it changed so much over time that it's now time for an updated post! This time I'll put everything together in the same post.</p>
 <!-- <div class="sponsor-article-ad-auto hidden"></div> -->
-<h2>Part 1: Network stack</h2>
+<h2>Part 1: Network stack and Homelab</h2>
 <p>My network infra is entirely <b>Ubiquity</b> hardware for a simple reason: <b>I wanted something that was designed for power users, but also that didn’t have too much of a learning curve.</b> While I usually fit the criteria of a mega power user for this type of stuff, modern networks are extremely complicated, so I preferred to stop somewhere in the middle of the curve to avoid the stress of being unable to use the internet due to misconfigurations.</p>
 <p>By the way, before starting, <b>I would like to note that this setup is extremely overkill for the average home network!</b> I went for this simply because I thought it was cool, so if you’re reading this because you’re looking for equipment recommendations, keep in mind that something considerably less powerful would most likely already do the trick for you.</p>
 <h3>Router: Cloud Gateway Fiber</h3>
 <p>For the router, I chose the <a href="https://techspecs.ui.com/unifi/cloud-gateways/ucg-fiber?subcategory=all-cloud-gateways">Cloud Gateway Fiber</a> as this router is a complete bargain for what it brings to the table. Not only does it have <b>three 10 Gbps ports</b> (one of them being RJ45), including one for WAN, it even has a PoE+ port that can power an AP. Usually something like this would be extremely expensive, but for some reason it just… isn’t, and I guess the market agrees, because finding one of these is a massive challenge. They are constantly sold out almost everywhere as of writing.</p>
 <h3>AP (WiFi): U7 Pro XG</h3>
 <p>For the AP, I chose the <a href="https://techspecs.ui.com/unifi/wifi/u7-pro-xg?subcategory=all-wifi">U7 Pro XG</a>, which is a WiFi 7 router with support for the 6 GHz band. This thing even has a 10 Gbps uplink for some reason which I can’t even use as the PoE+ port on the router is “only” 2.5 Gbps, but it was a very cheap upgrade compared to the regular version, so it seemed like a no-brainer. Luckily I do have WiFi 7 devices around already (the newest iPhones), so I can and am already making use of it.</p>
-<h3>Switch: Flex 2.5G</h3>
-<p>I prefer connecting things via Ethernet for maximum performance and reliability, so I chose a <a href="https://techspecs.ui.com/unifi/switching/usw-flex-2-5g-8?subcategory=switching-utility">Flex 2.5G switch</a> particularly because it has the same SFP+ port that the router has, allowing me to connect the two via fiber and get a clean 10 Gbps connection between them. I also have a second switch of the smaller variant on the opposite end of the apartment. Naturally this means I have long Ethernet cables running through the ceiling to reach all the different rooms of the apartment.</p>
-<h3>DNS: Pi-Hole</h3>
-<p>I have a simple <b>Raspberry Pi 3b running Pi-Hole</b> to act as my personal DNS server. It runs Unbound and has a cron job to update the root DNS server list every month. I do not enable it globally though; only certain devices make use of it because I want to prevent guests from having issues as the Pi-Hole makes certain types of websites a bit harder to navigate (sometimes it blocks more than it should and breaks the website).</p>
+<h3>NAS: UGREEN DXP4800 Pro</h3>
+<p>Besides handling general file storage and backups, this single device nowadays hosts a wide variety of services that I use to power everything at my place:</p>
+<ul>
+<li><b>Pi-hole and Unbound</b>: My own DNS server stack so I can perform ad-blocking at a network level. My router is configured to distribute it as the DNS server via DHCP for all devices, with the Pi-hole itself having its own internal list of what should and shouldn't be done depending on the device (some devices don't work well with ad-blocking)</li>
+<li><b>Home Assistant</b>: To power my smart home, described in more detail further below</li>
+<li><b>Beszel</b>: To monitor the NAS itself and send me notifications if anything goes down or is wrong</li>
+<li><b>Immich</b>: Local alternative to iCloud/Google Photos that lets me host all of my photos and videos fully locally</li>
+<li><b>Jellyfin</b>: For streaming movies</li>
+<li><b>LaraPaper</b>: Self-hosted server for <a href="https://trmnl.com/">TRMNL devices</a></li>
+<li><b>NGINX</b>: To provide HTTPS access for all of the above, plus a nice home dashboard with shortcuts to all these different servers!</li>
+</ul>
+<p>Everything runs via Docker for simplicity and within SSDs for better performance. HDDs are used only as nightly backup destinations.</p>
+<p>Since I have my own domain and DNS, I am able to dedicate a simple `home.rockbruno.com` subdomain to enable easy access to all of my services and provide HTTPS support for everything. I use a <a href="https://go-acme.github.io/lego/install/index.html">lego</a> service inside my nginx container to talk to by domain provider and fetches the certificates. This saves me from having to mess around with self-signed certificates and browser trust settings.</p>
 <h3>VPN: WireGuard</h3>
-<p>My router has native WireGuard support, so I use it to have my phone connect to my home network whenever I'm not connected to my home Wi-Fi. The main use for this is for me to make use of the Pi-Hole anywhere, so as a result the VPN automatically sets the Pi-Hole as the DNS server for its connected devices. I also sometimes use it to access the router's admin console remotely. Nothing else is routed through this VPN.</p>
-<h3>IP Stack: IPv4 and IPv6 Dual Stack</h3>
-<p>I went through the trouble of enabling and configuring IPv6 on my network for no reason other than I thought it would be cool. Every VLAN and firewall feature mentioned below then accounts for both IPv4 and IPv6. When it comes to IPv6, the internal networks use SLAAC to distribute the prefixes and have ULAs set up to make writing the IPv6 variant of each firewall rule easier.</p> 
+<p>My router has native WireGuard support, so I use it to have my phone connect to my home network whenever I'm not connected to my home Wi-Fi. The main use for this is for me to make use of the Pi-Hole anywhere, but I also sometimes use it to access the router's admin console remotely. I can even use this to SSH to my different home services (I use the WebSSH app for this) if needed.</p>
 <h3>VLAN and Firewall setup</h3>
 <p>My network today consists of a combination of “regular” devices (like my phone), servers, and random IoT devices. To connect these effectively and securely, I went for the following setup:</p>
 <ul>
@@ -223,35 +230,30 @@
 <ul><li>Powers the WireGuard integration mentioned above. Fully locked down by default, with only a set of minimal firewall rules to allow my phone's IP to access the Pi-Hole and the admin console.</li></ul>
 </ul>
 <h3>Wi-Fi</h3>
-<p>My AP exposes three Wi-Fi SSIDs:</p>
-<ul>
-<li><b>"Max" network:</b> 5GHz and 6GHz bands, WPA3, Wi-Fi 7 features, basically a network that only has modern features enabled for modern devices.</li>
-<li><b>"Legacy" network:</b> 2.4GHz band and none of the modern stuff enabled. Used for older devices like the Nintendo Switch that cannot connect to the "Max" network for some reason (either because it only supports 2.4Ghz or because one of those modern features causes it to not work properly)</li>
-<li><b>"IoT" network:</b> Similar to the "Legacy" network, but even more stripped down. Connects the device to the isolated IoT VLAN.</li>
-</ul>
-<p>To maximize performance and efficiency, every once in a while I use the AP's radio scanning features to find the most optimal settings for things such as channel selection and transmit power for each band.</p>
+<p>My AP exposes a single main network with all modern features like WPA3, Wi-Fi 7 functionalities, etc. I used to have separate networks for "legacy" devices that can't pair to this network, but nowadays I've mostly replaced them so this separation is no longer needed. IoT devices that connect to this network are pushed to the IoT VLAN via a VLAN override feature that my router provides.</p>
+<p>To maximize performance and efficiency, the AP is configured to periodically use its radio scanning features to find the most optimal settings for things such as channel selection for each band.</p>
+<h3>IP Stack: IPv4 and IPv6 Dual Stack</h3>
+<p>I went through the trouble of enabling and configuring IPv6 on my network for no reason other than I thought it would be cool. Every VLAN, firewall, and docker containers mentioned above then accounts for both IPv4 and IPv6. The VLANs themselves have ULAs set up to make writing the IPv6 variant of each feature easier.</p>
+<p>To be honest, <b>doing so was a massive pain in the ass and I still bump into issues with IPv6 every once in a while.</b> This is because these stacks have zero compability with each other, so although everything is guaranteed to work out of the box for IPv4, IPv6 on the other hand is often treated as a special case that you have to configure on each service you want to host. It's not only very easy to mess it up but also incredibly hard to debug what exactly is wrong when you notice that something is not working.</p>
 <h3>Final thoughts on Part 1</h3>
 <p>I’m very satisfied with my hardware and setup choices. As I mentioned above this is all extremely overkill for what I actually use my home network for, but doing so resulted in me vastly increasing my networking knowledge and capabilities and that was my main goal here :)</p>
 <h2>Part 2: Smart Home / Home Automation</h2>
 <p>Everything in my smart home revolves around two main devices: A Home Assistant server and an Alexa.</p>
 <p>I use <a href="https://www.home-assistant.io/">Home Assistant OS</a> like many others. The way I like to describe HA is that it's an Alexa on steroids. With an Alexa, you buy smart devices, link them with the Alexa, and then set up automations to control those devices based on conditions like time, weather, and so on. But the problem with Alexas is that 1) the devices <i>must</i> support Alexas specifically, and 2) the automations themselves are very limited, only allowing you to do simple things.</p>
 <p>Home Assistant doesn't have such limitations. HA is <b>open-source</b> and has a thriving community, meaning you can find plugins that enable integrations for pretty much <b>anything</b> you can think of, and if you don't, you can build such plugins yourself assuming you have the programming chops to do it! HA is very extensible, and thus perfect for power users who want to set up complex automations or integrate unusual devices in unusual ways.</p>
-<h3>Primary Main Server: Raspberry Pi 5 w/ Zigbee Dongle running HAOS</h3>
+<h3>Primary Main Server: HAOS VM</h3>
 <p>For a long time, my hardware for running HAOS used to be a simple Raspberry Pi 3b and an SD card. The HA community tells you that this is a bad idea (The 3b is weak and SD cards can die if you use them too much), but in my experience this is fine as long as you don't have too many devices / automations / integrations. It's a good starting point, and it did the trick for me for a couple of years until I started wanting to do more complicated integrations.</p>
-<p>Nowadays, I've retired the 3b in favor of a <b>Raspberry Pi 5 w/ 8GB RAM, with a 256GB official RPi NVMe SSD and enclosed in the Argon One V3 case.</b> This gives HA enough power and cooling to do everything that I need with ease.</p>
-<div class="post-image">
-  <img src="https://i.imgur.com/CRUuh6Q.png">
-</div>
+<p>Nowadays, I've retired the 3b in favor of running HAOS via a VM in my NAS. This gives HA enough power and cooling to do everything that I need with ease. You can run Home Assistant as a Docker container, but this makes installing plugins a lot more complicated. Using a VM makes everything easy at the cost of some more processing power.</p>
 <p>Today I run the server via a wired connection, but there was a long period of time where I was running it through Wi-Fi. The community says that this is a bad idea for latency reasons, but I never had any such issues. While the wired connection is definitely much faster, the Wi-Fi latency never really bothered me, so I can confirm it's totally fine to run HA over Wi-Fi if you can't run a cable to it.</p>
 <p>The server has a <a href="https://www.amazon.se/-/en/ZBDongle-EFR32MG21-Coordinator-Universal-Assistant/dp/B0BRCWXMSF?th=1">Sonoff ZBDongle-E</a> USB antenna plugged into it to allow HA to recognize and drive Zigbee devices, which I'll mention in more detail further below.</p>
 <h3>Secondary Main Server: Amazon Alexa for voice control and Matter bridging</h3>
-<p>In conjunction with the HA server, I use an Alexa to do two things my HA server can't do by itself: <b>voice control and Matter bridging</b>. Since I don't have the HA's dedicated Matter antenna, I use the Alexa to host any Matter devices I purchase and then use HA's <a href="https://github.com/RiDDiX/home-assistant-matter-hub/">Matter Hub custom integration</a> to allow the Alexa to "share" these devices with my HA server. This allows me to control everything via the HA UI even though in practice some of the devices are actually "owned" by the Alexa itself. I then also use the same integration to do the <b>opposite</b> (share devices "owned" by HA with the Alexa), allowing me to control everything and anything via voice commands.</p>
+<p>Together with the HA server, I use an Alexa to do two things my HA server can't do by itself: <b>voice control and Matter bridging</b>. Since I don't have the HA's dedicated Matter antenna, I use the Alexa to host any Matter devices I purchase and then use HA's <a href="https://github.com/RiDDiX/home-assistant-matter-hub/">Matter Hub custom integration</a> to allow the Alexa to "share" these devices with my HA server. This allows me to control everything via the HA UI even though in practice some of the devices are actually "owned" by the Alexa itself. I then also use the same integration to do the <b>opposite</b> (share devices "owned" by HA with the Alexa), allowing me to control everything and anything via voice commands.</p>
 <h3>Dashboard Tablet</h3>
 <p>I'm using a generic Huawei Android tablet under my TV to serve not only as a physical dashboard, but also as a digital photo album when idle:</p>
 <div class="post-image">
   <img src="https://i.imgur.com/hETOc60.png">
 </div>
-<p>The dashboarding functionality itself is achieved by using <a href="https://wallpanel.xyz/">Wallpanel</a> to expose the tablet's controls to HA, while the photo album logic is handled via HA's <a href="https://github.com/j-a-n/lovelace-wallpanel">lovelace-wallpanel</a> custom integration. I host the photos on HA itself. Since this is a Wi-Fi device, it connects to the IoT VLAN to fully isolate it from the external world (especially because this is a Chinese Android device).</p>
+<p>The dashboarding functionality itself is achieved by using <a href="https://wallpanel.xyz/">Wallpanel</a> to expose the tablet's controls to HA, while the photo album logic is handled via HA's <a href="https://github.com/j-a-n/lovelace-wallpanel">lovelace-wallpanel</a> custom integration. The photos themselves are hosted on the Immich server inside the NAS, which this integration knows how to fetch information from. This device lives in the IoT VLAN to fully isolate it from the external world (especially because this is a Chinese Android device).</p>
 <h3>Communication: Wi-Fi, Bluetooth, Zigbee, Matter (Thread)</h3>
 <p>My smart devices implement different protocols depending on the type of device, with Zigbee currently comprising the great majority of them and Matter via Thread (the Matter "equivalent" of Zigbee) slowly catching up.</p>
 <p><b>If you have no idea what these words mean,</b> Zigbee and Thread are alternative wireless radio communication systems made specifically to be used by IoT devices. Unlike Wi-Fi, they use very little energy and lay out a mesh network where the devices can propagate information to each other (as opposed to Wi-Fi's "star" network where everything has to go through the router), making them perfect for home automation setups.</p>
@@ -277,6 +279,8 @@
   <li>Having physical buttons around the house and assigning pre-programmed actions to them such as opening / closing all curtains, or turning off everything when it's sleep time</li>
   <li>Showing alerts on one of my smart displays if e.g. one of my plants needs water</li>
   <li>Getting phone notifications when the 3D Printer finishes printing</li>
+  <li>Uploading smart home data to my LaraPaper server so I can show this info on my TRMNL devices</li>
+  <li>Getting phone notifications when something is wrong with my NAS</li>
 </ul>
 <h3>Important: No Smart Locks</h3>
 <p>I do not use smart locks because they make me uncomfortable. Sometimes I think it could be cool to be able to open my door with the same RFID tag I use to open the building's gate, but I also feel that I would be constantly stressed out when traveling thinking that the door would spontaneously unlock itself. So this became effectively a section of life where I explicitly do not want any tech or automation.</p>
