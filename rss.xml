@@ -102,8 +102,9 @@
 <li><b>LaraPaper</b>: Self-hosted server for <a href="https://trmnl.com/">TRMNL devices</a></li>
 <li><b>NGINX</b>: To provide HTTPS access for all of the above, plus a nice home dashboard with shortcuts to all these different servers!</li>
 </ul>
-<p>Everything runs via Docker for simplicity and within SSDs for better performance. HDDs are used only as nightly backup destinations.</p>
+<p>With the exception of Home Assistant (more details below), everything runs via Docker for simplicity and within SSDs for better performance. HDDs are used only as nightly backup destinations.</p>
 <p>Since I have my own domain and DNS, I am able to dedicate a simple `home.rockbruno.com` subdomain to enable easy access to all of my services and provide HTTPS support for everything. I use a <a href="https://go-acme.github.io/lego/install/index.html">lego</a> service inside my nginx container to talk to by domain provider and fetches the certificates. This saves me from having to mess around with self-signed certificates and browser trust settings.</p>
+<p>Both the NAS and the router/AP are backed via UPSes for protection from power outages, which my area tends to have every once in a while. They ensure these devices have enough time to shutdown gracefully if the power goes out.</p>
 <h3>VPN: WireGuard</h3>
 <p>My router has native WireGuard support, so I use it to have my phone connect to my home network whenever I'm not connected to my home Wi-Fi. The main use for this is for me to make use of the Pi-Hole anywhere, but I also sometimes use it to access the router's admin console remotely. I can even use this to SSH to my different home services (I use the WebSSH app for this) if needed.</p>
 <h3>VLAN and Firewall setup</h3>
@@ -169,7 +170,8 @@
   <li>Showing alerts on one of my smart displays if e.g. one of my plants needs water</li>
   <li>Getting phone notifications when the 3D Printer finishes printing</li>
   <li>Uploading smart home data to my LaraPaper server so I can show this info on my TRMNL devices</li>
-  <li>Getting phone notifications when something is wrong with my NAS</li>
+  <li>Getting phone notifications when something is wrong with one of my servers</li>
+  <li>Getting phone notifications when power is out and the UPSes move to battery power</li>
 </ul>
 <h3>Important: No Smart Locks</h3>
 <p>I do not use smart locks because they make me uncomfortable. Sometimes I think it could be cool to be able to open my door with the same RFID tag I use to open the building's gate, but I also feel that I would be constantly stressed out when traveling thinking that the door would spontaneously unlock itself. So this became effectively a section of life where I explicitly do not want any tech or automation.</p>
