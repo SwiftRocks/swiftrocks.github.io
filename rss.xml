@@ -147,10 +147,7 @@
 <h3>Secondary Main Server: Amazon Alexa for voice control and Matter bridging</h3>
 <p>Together with the HA server, I use an Alexa to do two things my HA server can't do by itself: <b>voice control and Matter bridging</b>. Since I don't have the HA's dedicated Matter antenna, I use the Alexa to host any Matter devices I purchase and then use HA's <a href="https://github.com/RiDDiX/home-assistant-matter-hub/">Matter Hub custom integration</a> to allow the Alexa to "share" these devices with my HA server. This allows me to control everything via the HA UI even though in practice some of the devices are actually "owned" by the Alexa itself. I then also use the same integration to do the <b>opposite</b> (share devices "owned" by HA with the Alexa), allowing me to control everything and anything via voice commands.</p>
 <h3>Dashboard Tablet</h3>
-<p>I'm using a generic Huawei Android tablet under my TV to serve not only as a physical dashboard, but also as a digital photo album when idle:</p>
-<div class="post-image">
-  <img src="https://i.imgur.com/hETOc60.png">
-</div>
+<p>I'm using a generic Huawei Android tablet under my TV to serve not only as a physical dashboard, but also as a digital photo album when idle.</p>
 <p>The dashboarding functionality itself is achieved by using <a href="https://wallpanel.xyz/">Wallpanel</a> to expose the tablet's controls to HA, while the photo album logic is handled via HA's <a href="https://github.com/j-a-n/lovelace-wallpanel">lovelace-wallpanel</a> custom integration. The photos themselves are hosted on the Immich server inside the NAS, which this integration knows how to fetch information from. This device lives in the IoT VLAN to fully isolate it from the external world (especially because this is a Chinese Android device).</p>
 <h3>Communication: Wi-Fi, Bluetooth, Zigbee, Matter (Thread)</h3>
 <p>My smart devices implement different protocols depending on the type of device, with Zigbee currently comprising the great majority of them and Matter via Thread (the Matter "equivalent" of Zigbee) slowly catching up.</p>
