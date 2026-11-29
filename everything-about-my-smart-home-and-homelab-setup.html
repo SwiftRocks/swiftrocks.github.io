@@ -233,9 +233,17 @@
 <h3>Wi-Fi</h3>
 <p>My AP exposes a single main network with all modern features like WPA3, Wi-Fi 7 functionalities, etc. I used to have separate networks for "legacy" devices that can't pair to this network, but nowadays I've mostly replaced them so this separation is no longer needed. IoT devices that connect to this network are pushed to the IoT VLAN via a VLAN override feature that my router provides.</p>
 <p>To maximize performance and efficiency, the AP is configured to periodically use its radio scanning features to find the most optimal settings for things such as channel selection for each band.</p>
-<h3>IP Stack: IPv4 and IPv6 Dual Stack</h3>
-<p>I went through the trouble of enabling and configuring IPv6 on my network for no reason other than I thought it would be cool. Every VLAN, firewall, and docker containers mentioned above then accounts for both IPv4 and IPv6. The VLANs themselves have ULAs set up to make writing the IPv6 variant of each feature easier.</p>
-<p>To be honest, <b>doing so was a massive pain in the ass and I still bump into issues with IPv6 every once in a while.</b> This is because these stacks have zero compability with each other, so although everything is guaranteed to work out of the box for IPv4, IPv6 on the other hand is often treated as a special case that you have to configure on each service you want to host. It's not only very easy to mess it up but also incredibly hard to debug what exactly is wrong when you notice that something is not working.</p>
+<h3>IP Stack: Only IPv4 internally. No IPv6</h3>
+<p>I went through the trouble of enabling and configuring IPv6 on my network for no reason other than I thought it would be cool. Every VLAN, firewall, and docker containers mentioned above then at one point accounted for both IPv4 and IPv6. The VLANs themselves had ULAs set up to make writing the IPv6 variant of each feature easier.</p>
+<p>But eventually I came to the conclusion that <b>supporting IPv6 was a massive pain in the ass so I eventually got rid of it.</b> I was constantly running into issues with it because:</p>
+<ul>
+<li>No compabitility between the protocols means I had to keep doubles of everything, which was annoying</li>
+<li>IPv6 addresses are impossible to memorize</li>
+<li>The concept of a device having multiple IPv6 addresses at once never really clicked for me and made writing firewall rules particularly tricky</li>
+<li>Lots of services treat IPv6 as a second-class citizen which means I had to go out of my way to ensure things worked properly</li>
+<li>When something works fine in IPv4 but not in IPv6, debugging the reason for that can be incredibly hard</li>
+<li>Most importantly, I didn't get any benefits for doing all of this. It was additional work for zero gain.</li>
+</ul>
 <h3>Final thoughts on Part 1</h3>
 <p>I’m very satisfied with my hardware and setup choices. As I mentioned above this is all extremely overkill for what I actually use my home network for, but doing so resulted in me vastly increasing my networking knowledge and capabilities and that was my main goal here :)</p>
 <h2>Part 2: Smart Home / Home Automation</h2>
